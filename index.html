@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인공지능 기말 모의고사</title>
+<meta name="claude:search" content="인공지능 과목 9~13장 기말 대비 모의고사입니다. 객관식 36문항과 빈칸·계산 서술형 7문항을 풀고 바로 채점해 해설을 볼 수 있는 시험지 형태의 퀴즈입니다.">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#1c1f26;--mut:#697080;--line:#d9dde5;--ac:#2456b8;--ok:#15803d;--no:#c62828;--okb:#e8f6ec;--nob:#fdecec;--code:#f1f3f6}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1d2026;--fg:#e8eaf0;--mut:#9aa1b0;--line:#353a45;--ac:#7aa7ff;--ok:#5cd182;--no:#ff7b7b;--okb:#17301f;--nob:#351c1e;--code:#262a32}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:760px;margin:0 auto;padding:20px 14px 110px}
+h1{font-size:23px;margin:4px 0} h2{font-size:17px;margin:28px 0 10px;border-bottom:2px solid var(--ac);padding-bottom:4px}
+.mut{color:var(--mut);font-size:13px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.q.ok{border-color:var(--ok)} .q.no{border-color:var(--no)}
+.qh{font-weight:600} .tag{font-size:11px;color:var(--mut);font-weight:400;margin-left:6px}
+.ctx{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:10px 0;overflow-x:auto}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.5;margin:10px 0}
+table{border-collapse:collapse;margin:6px auto;font-size:13.5px} td,th{border:1px solid var(--line);padding:3px 10px;text-align:center}
+label.o{display:flex;gap:8px;padding:7px 8px;border-radius:7px;cursor:pointer;margin-top:3px;border:1px solid transparent}
+label.o:hover{border-color:var(--line)} label.o input{margin-top:5px;flex:none}
+label.o.right{background:var(--okb)} label.o.wrong{background:var(--nob)}
+.bl{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+input[type=text]{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--fg);flex:1;min-width:180px}
+.ex{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;font-size:14px}
+.graded .ex{display:block}
+.res{font-weight:700} .ok .res{color:var(--ok)} .no .res{color:var(--no)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:9px 12px}
+.bar div{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar span{flex:1;font-weight:600}
+button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--ac);background:transparent;color:var(--ac);cursor:pointer}
+button.p{background:var(--ac);color:var(--card)}
+svg{display:block;margin:auto;max-width:100%;height:auto} svg text{fill:var(--fg);font-size:12px}
+#sum{display:none} .wrongonly .q.ok{display:none}
+</style></head><body><main>
+<h1>인공지능 기말 모의고사</h1>
+<p class="mut">9~13장 · 선택형 36문항 × 2점 + 서술형 7문항 × 4점 = 100점. "모두 고르시오"는 정확히 일치해야 정답입니다. 답은 이 브라우저에 자동 저장됩니다.</p>
+<div id="sum" class="q"></div>
+<div id="list"></div>
+</main>
+<div class="bar"><div><span id="st"></span><button id="wr" hidden>틀린 문제만</button><button id="rs">다시 풀기</button><button id="go" class="p">채점하기</button></div></div>
+<script>
+const T=(h,r)=>'<table>'+[h,...r].map((x,i)=>'<tr>'+x.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')+'</tr>').join('')+'</table>';
+function plot(pts){const X=v=>30+v*30,Y=v=>200-(v-1)*26;let s='<svg width="350" height="225" viewBox="0 0 350 225" role="img" aria-label="산점도와 직선">';
+for(let i=1;i<=8;i++)s+=`<line x1="30" x2="330" y1="${Y(i)}" y2="${Y(i)}" stroke="#8884"/><text x="14" y="${Y(i)+4}">${i}</text>`;
+for(let i=0;i<=10;i++)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(8)}" y2="${Y(1)}" stroke="#8884"/><text x="${X(i)-3}" y="218">${i}</text>`;
+s+=`<line x1="${X(0)}" y1="${Y(2)}" x2="${X(10)}" y2="${Y(7)}" stroke="#3a86d8" stroke-width="2"/>`;
+pts.forEach((v,i)=>s+=`<circle cx="${X(i+1)}" cy="${Y(v)}" r="4" fill="#d33"/>`);return s+'</svg>'}
+const G1='<b>※ [8-9번]</b> 두 데이터에 같은 직선 y = 0.5x + 2 를 적용하였다. (점의 x좌표는 1~10)<div>(가)'+plot([2.5,4,3.5,3,4.5,4,5.5,7,6.5,7])+'(나)'+plot([2.5,3,3.5,6,4.5,5,5.5,4,6.5,7])+'</div>';
+const sq=(x,y)=>`<rect x="${150+x*70-6}" y="${130-y*70-6}" width="12" height="12" fill="#3a66c8"/>`, ci=(x,y)=>`<circle cx="${150+x*70}" cy="${130-y*70}" r="7" fill="#2e9e55"/>`;
+const KNN='<svg width="300" height="298" viewBox="0 0 300 298" role="img" aria-label="kNN 산점도"><circle cx="150" cy="130" r="66" fill="none" stroke="#888" stroke-dasharray="3"/><circle cx="150" cy="130" r="98" fill="none" stroke="#888" stroke-dasharray="3"/><circle cx="150" cy="130" r="128" fill="none" stroke="#888" stroke-dasharray="3"/>'+sq(-.8,0)+ci(.9,.65)+ci(.2,-1.3)+sq(-.9,1.32)+sq(1.3,-1.25)+ci(1.9,1.2)+'<text x="142" y="137" style="font-size:22px;fill:#d33">★</text><text x="150" y="272" text-anchor="middle">■ 클래스 A　● 클래스 B　★ 미지의 데이터</text><text x="150" y="290" text-anchor="middle">점선: 가까운 1, 3, 5개의 범위</text></svg>';
+const CM='<b>※ [16-18번]</b> 질병 진단 모델의 혼동행렬 (행: 실제, 열: 예측)'+T(['실제＼예측','질병 A','질병 B','질병 C','없음'],[['질병 A',36,8,3,3],['질병 B',4,30,4,2],['질병 C',1,3,24,2],['없음',4,3,1,72]]);
+const circ=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="15" fill="#4a8fd855" stroke="#4a8fd8"/><text x="${x}" y="${y+4}" text-anchor="middle">${t}</text>`;
+const ed=(a,b,c,d,l,t=.55)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#888"/>`+(l===undefined?'':`<text x="${a+(c-a)*t}" y="${b+(d-b)*t-4}" text-anchor="middle" style="fill:#d33">${l}</text>`);
+const XG='<b>※ [33번]</b> 각 노드의 활성화 함수는 s ≥ 0 이면 +1, s &lt; 0 이면 −1. "1" 노드는 바이어스 입력이다.<svg width="400" height="240" viewBox="0 0 400 240" role="img" aria-label="다층 퍼셉트론">'+
+ed(40,30,190,80,'−0.5',.3)+ed(40,30,190,180,'1.5',.22)+ed(40,110,190,80,'1',.3)+ed(40,110,190,180,'−1',.75)+ed(40,200,190,80,'1',.2)+ed(40,200,190,180,'−1',.4)+ed(190,25,340,130,'−1',.4)+ed(190,80,340,130,'1')+ed(190,180,340,130,'1')+
+circ(40,30,'1')+circ(40,110,'x1')+circ(40,200,'x2')+circ(190,25,'1')+circ(190,80,'①')+circ(190,180,'②')+circ(340,130,'③')+'</svg>';
+let net='<svg width="420" height="230" viewBox="0 0 420 230" role="img" aria-label="2-3-2-1 신경망">';const L=[[[30,70,'x1'],[30,160,'x2']],[[150,35,'f1'],[150,115,'f2'],[150,195,'f3']],[[280,70,'f4'],[280,160,'f5']],[[390,115,'f6']]];
+for(let i=0;i<3;i++)L[i].forEach(a=>L[i+1].forEach(b=>net+=ed(a[0],a[1],b[0],b[1])));L.flat().forEach(n=>net+=circ(...n));net+='</svg>';
+
+const M=[
+['9장','머신러닝의 학습 방법에 대한 설명으로 옳지 <b>않은</b> 것은?',['지도학습은 입력과 정답의 쌍으로 학습한다.','비지도학습은 정답(레이블) 없이 데이터의 구조를 찾는다.','강화학습은 행동에 대한 보상과 처벌로 학습한다.','강화학습은 학습 전에 입력과 정답의 쌍을 반드시 모아 두어야 한다.','클러스터링은 비지도학습에 속한다.'],[4],'강화학습은 정답 데이터셋 없이 환경에서 받는 보상으로 학습합니다.'],
+['9장','회귀(regression)의 예시로 <b>틀린</b> 것은?',['면적으로 아파트 가격 예측','키로 몸무게 예측','과거 기록으로 내일 기온 예측','메일이 스팸인지 판별','광고비로 매출액 예측'],[4],'스팸 판별은 출력이 이산값(클래스)인 분류입니다.'],
+['9장','분류(classification) 알고리즘에 해당하지 <b>않는</b> 것은?',['신경망','kNN','SVM','K-means','결정트리'],[4],'K-means는 레이블 없이 묶는 클러스터링(비지도학습)입니다.'],
+['9장','샘플과 특징 등에 대한 설명으로 옳은 것을 <b>모두</b> 고르시오.',['특징(feature)은 모델의 입력 x이다.','레이블(label)은 예측해야 하는 정답 y이다.','샘플은 특징 하나하나를 가리키는 말이다.','테스트 데이터는 학습에 사용하지 않는다.','비지도학습의 데이터에는 레이블이 없다.'],[1,2,4,5],'샘플은 예제 하나(한 행)이며 여러 특징을 가질 수 있습니다.'],
+['10장','손실함수에 대한 설명으로 옳지 <b>않은</b> 것은?',['선형회귀의 목적은 손실함수를 최소화하는 w, b를 찾는 것이다.','MSE는 오차를 제곱해 평균낸 값이다.','손실함수 값이 클수록 모델이 데이터를 잘 설명한다.','제곱하면 양과 음의 오차가 상쇄되지 않는다.','비용함수(cost function)라고도 한다.'],[3],'손실이 작을수록 잘 맞는 모델입니다.'],
+['10장','Loss = (1/n)Σ((Wx<sub>i</sub>+b) − y<sub>i</sub>)² 에 대한 식 중 <b>틀린</b> 것은?',['∂Loss/∂W = (2/n)Σx<sub>i</sub>((Wx<sub>i</sub>+b) − y<sub>i</sub>)','∂Loss/∂b = (2/n)Σ((Wx<sub>i</sub>+b) − y<sub>i</sub>)','∂Loss/∂b = (2/n)Σx<sub>i</sub>((Wx<sub>i</sub>+b) − y<sub>i</sub>)','W ← W − α·∂Loss/∂W','b ← b − α·∂Loss/∂b'],[3],'b로 미분하면 속미분이 1이므로 x<sub>i</sub>가 붙지 않습니다.'],
+['10장','Loss = (1/n)Σ(pred<sub>i</sub> − y<sub>i</sub>)², 실제값 y = [8, 14], 예측값 pred = [10, 12] 일 때 예측값에 대한 그래디언트 ∂Loss/∂pred 는?',['[2, −2]','[−2, 2]','[4, −4]','[1, −1]','[4, 4]'],[1],'(2/n)(pred − y) = (2/2)[2, −2] = [2, −2]'],
+['10장','(가)의 MSE는?',['0.2','0.4','0.8','1.0','1.6'],[2],'x=2, 4, 6, 8에서 오차 크기가 1, 나머지는 0 → 4/10 = 0.4',G1],
+['10장','(나)의 MSE는?',['0.4','0.6','0.8','1.2','2.0'],[3],'x=4, 8에서 오차 크기 2 → (4+4)/10 = 0.8. (가)보다 큽니다.'],
+['10장','f(x) = (x−3)² + 1 에 경사강하법을 적용한다. x₀ = 5, 학습률 0.2일 때 <b>2회</b> 갱신한 x₂ 는?',['4.2','3.72','3.48','3.0','3.96'],[2],'x₁ = 5 − 0.2·4 = 4.2, x₂ = 4.2 − 0.2·2.4 = 3.72'],
+['10장','경사강하법에 대한 설명으로 옳은 것을 <b>모두</b> 고르시오.',['기울기가 양수이면 w를 감소시킨다.','학습률이 너무 크면 발산할 수 있다.','어떤 손실함수든 항상 전역 최솟값을 찾는다.','학습률이 너무 작으면 수렴이 느리다.','기울기와 같은 방향으로 이동한다.'],[1,2,4],'기울기의 반대 방향으로 이동하며, 지역 최솟값에 빠질 수 있습니다.'],
+['10장','과잉적합과 과소적합에 대한 설명으로 옳지 <b>않은</b> 것은?',['과잉적합은 훈련 데이터의 잡음까지 학습한 상태다.','과잉적합이면 새로운 데이터에서 성능이 낮다.','과소적합은 훈련 데이터 성능은 좋지만 테스트 성능만 나쁜 상태다.','지나치게 단순한 모델은 과소적합이 되기 쉽다.','15차 다항식처럼 복잡한 모델은 과잉적합이 되기 쉽다.'],[3],'과소적합은 훈련 데이터에서도 성능이 나쁩니다.'],
+['11장','그림에서 k = 1, 3, 5 일 때 ★의 분류 결과를 순서대로 고르시오.',['A, A, A','A, B, A','B, B, A','A, B, B','B, A, B'],[2],'가까운 순서: A, B, B, A, A → k=1: A, k=3: B(2표), k=5: A(3표)',KNN],
+['11장','kNN에 대한 설명으로 옳지 <b>않은</b> 것은?',['지도학습 분류 알고리즘이다.','가까운 k개 이웃의 다수결로 분류한다.','학습 단계에서 가중치를 반복 갱신해 모델을 만든다.','예측할 때 계산량과 메모리 사용이 많다.','k 값에 따라 분류 결과가 달라질 수 있다.'],[3],'kNN은 별도의 가중치 학습 과정이 없습니다.'],
+['11장','붓꽃 데이터(150개, 특징 4개)에 대한 다음 코드의 출력은?<pre>X_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.4, random_state=3)\nprint(X_train.shape)\nprint(X_test.shape)</pre>',['(60, 4)  (90, 4)','(90, 4)  (60, 4)','(90, 3)  (60, 3)','(120, 4)  (30, 4)','(105, 4)  (45, 4)'],[2],'테스트 40% = 60개, 학습 90개. random_state는 섞는 방식만 정하고 개수는 바꾸지 않습니다.'],
+['11장','이 모델의 정확도(accuracy)는?',['0.72','0.75','0.80','0.81','0.90'],[4],'대각합 (36+30+24+72)=162, 162/200 = 0.81',CM],
+['11장','질병 A의 정밀도(precision)는?',['0.72','0.75','0.80','0.81','0.90'],[3],'36 / (A로 예측한 열 합 36+4+1+4=45) = 0.80'],
+['11장','질병 B의 재현율(recall)은?',['0.68','0.72','0.75','0.80','0.81'],[3],'30 / (실제 B 행 합 40) = 0.75'],
+['11장','실제 긍정을 부정이라 예측한 오류와, 실제 부정을 긍정이라 예측한 오류를 순서대로 고르면?',['FP, FN','FN, FP','TN, TP','FN, TN','TP, FP'],[2],'뒤 글자는 예측, 앞 글자는 예측이 맞았는지를 뜻합니다.'],
+['11장','어떤 노드에 Yes 9개, No 3개가 있다. 이 노드의 엔트로피는? (log₂3 ≈ 1.585)',['0.500','0.750','0.811','0.918','1.000'],[3],'−0.75·log₂0.75 − 0.25·log₂0.25 ≈ 0.811'],
+['11장','Yes 5, No 5인 노드를 속성 X로 나누었더니 가지 1은 (Yes 4, No 0), 가지 2는 (Yes 1, No 5)였다. 정보획득량은? (H(1/6) ≈ 0.650)',['0.390','0.610','0.650','0.350','1.000'],[2],'1 − (4/10·0 + 6/10·0.650) = 0.610'],
+['11장','결정트리에 대한 설명으로 옳은 것을 <b>모두</b> 고르시오.',['정보획득량이 가장 큰 속성을 먼저 선택한다.','엔트로피가 0이면 한 클래스만 있는 상태다.','2클래스 비율이 5:5일 때 엔트로피는 1이다.','탐욕적으로 만들므로 항상 최적 트리가 보장된다.','불순도가 높아지는 분할을 선호한다.'],[1,2,3],'탐욕 알고리즘은 최적을 보장하지 않고, 불순도가 낮아지는 분할을 고릅니다.'],
+['12장','2차원 평면의 직선 x₂ = 2x₁ − 4 를 퍼셉트론 s = w₁·1 + w₂x₁ + w₃x₂ 로 표현한다. w₁ = 1 일 때 (w₂, w₃)는?',['(−0.5, 0.25)','(0.5, −0.25)','(2, −1)','(−2, 1)','(0.25, −0.5)'],[1],'1 − 0.5x₁ + 0.25x₂ = 0 → x₂ = 2x₁ − 4'],
+['12장','23번에서 구한 퍼셉트론(s ≥ 0 이면 +1, 아니면 −1)에 (x₁, x₂) = (6, 4)를 넣은 출력은?',['−1','+1','0','−2','0.5'],[1],'s = 1 − 0.5·6 + 0.25·4 = −1 → 출력 −1'],
+['12장','w = (−1, −1), b = 0.5 인 퍼셉트론(s ≥ 0 이면 1, 아니면 0)에 대해 옳은 것만 고른 것은?<div class="ctx">ㄱ. AND 연산을 수행시키면 정답률이 50%이다.<br>ㄴ. w = (1, 1), b = −0.5 와 결정경계 직선이 같다.<br>ㄷ. 진리표는 NOR 연산과 같다.<br>ㄹ. w = (1, 1), b = −0.5 와 모든 입력에서 출력이 같다.</div>',['ㄱ','ㄱ, ㄴ','ㄱ, ㄴ, ㄷ','ㄴ, ㄹ','ㄱ, ㄴ, ㄷ, ㄹ'],[3],'출력은 (0,0)만 1. 직선은 같지만 부호가 반대라 1로 분류하는 쪽이 뒤집힙니다.'],
+['12장','퍼셉트론 학습의 배치 모드(과제 2 방식)에 대해 옳은 것을 <b>모두</b> 고르시오. (Y: 오분류 샘플 집합)',['오분류 샘플을 모아 한 번에 갱신한다.','손실은 L = −Σ<sub>Y</sub> t<sub>k</sub>(wᵀx<sub>k</sub> + b) 이다.','w(t+1) = w(t) − ρΣ<sub>Y</sub>(−t<sub>k</sub>x<sub>k</sub>) 이다.','올바르게 분류된 샘플도 갱신에 사용한다.','Y가 공집합이 되면 학습을 끝낸다.'],[1,2,3,5],'갱신에는 오분류 샘플만 사용합니다.'],
+['12장','배치 학습에서 w = (−1, 0), b = 0.2, ρ = 0.5 이다. 데이터는 (0,0): t=−1, (1,0)·(0,1)·(1,1): t=+1 이고, 가중합 ≥ 0 이면 +1이다. 1회 갱신한 (w₁, w₂, b)는?',['(0, 0.5, 0.7)','(0, 0.5, 0.2)','(1, 1, 1.2)','(−2, −0.5, −0.3)','(0.5, 0.5, 0.7)'],[1],'가중합 0.2, −0.8, 0.2, −0.8 → Y = {(0,0), (1,0), (1,1)}. Σtx = (2, 1), Σt = 1'],
+['12장','AND 학습 중 w = (0.2, 0.2), b = 0, η = 0.2 이다. 입력 (0, 1), 정답 0을 학습한 뒤의 (w₁, w₂, b)는? (가중합 > 0 이면 출력 1)',['(0.2, 0.0, −0.2)','(0.2, 0.4, 0.2)','(0.0, 0.2, −0.2)','(0.2, 0.2, −0.2)','변화 없음'],[1],'출력 1, 오차 d−y = −1 → x=1인 w₂와 b만 0.2 감소'],
+['12장','단일 퍼셉트론에 대한 설명으로 옳지 <b>않은</b> 것은?',['선형 분류기이다.','AND와 OR를 표현할 수 있다.','바이어스는 임계값의 부호를 바꾼 값이다.','학습을 충분히 반복하면 XOR도 해결할 수 있다.','결정경계는 2차원에서 직선이다.'],[4],'XOR은 선형분리가 불가능해 반복 횟수와 무관하게 풀 수 없습니다.'],
+['13장','활성화 함수에 대한 설명으로 옳은 것을 <b>모두</b> 고르시오.',['Sigmoid의 미분은 f(x)(1−f(x))이다.','Sigmoid의 출력은 0과 1 사이이다.','ReLU는 그래디언트 소실 문제를 완화한다.','ReLU(−3) = −3 이다.','계단함수는 기울기가 0이라 경사하강법에 쓰기 어렵다.'],[1,2,3,5],'ReLU(x) = max(0, x) 이므로 ReLU(−3) = 0'],
+['13장','다음 모델의 학습 파라미터 수는?<pre>model.add(tf.keras.layers.Dense(8, activation=\'sigmoid\', input_shape=(4,)))\nmodel.add(tf.keras.layers.Dense(3))</pre>',['56','59','67','70','96'],[3],'(4×8 + 8) + (8×3 + 3) = 40 + 27 = 67'],
+['13장','노드가 a개인 층과 b개인 층이 완전연결되어 있다. 두 층 사이의 가중치와 바이어스 개수의 합은?',['a + b','ab','ab + a','ab + b','(a+1)(b+1)'],[4],'가중치 ab개, 바이어스는 뒤 층 노드마다 1개'],
+['13장','입력 (x₁, x₂) = (1, 0)일 때 ①, ②, ③ 노드의 출력은?',['+1, +1, +1','+1, −1, −1','−1, +1, −1','+1, +1, −1','−1, −1, +1'],[1],'①: −0.5+1 = 0.5 → +1, ②: 1.5−1 = 0.5 → +1, ③: −1+1+1 = 1 → +1',XG],
+['13장','오류역전파 학습 과정의 순서로 옳은 것은?<div class="ctx">ㄱ. 가중치 갱신　ㄴ. 순방향 전파　ㄷ. 오차 계산　ㄹ. 가중치 초기화　ㅁ. 출력층에서 입력층 방향으로 그래디언트 계산</div>',['ㄹ-ㄴ-ㄷ-ㅁ-ㄱ','ㄹ-ㄷ-ㄴ-ㅁ-ㄱ','ㄴ-ㄹ-ㄷ-ㄱ-ㅁ','ㄹ-ㄴ-ㅁ-ㄷ-ㄱ','ㄹ-ㅁ-ㄴ-ㄷ-ㄱ'],[1],'초기화 → 순방향 → 오차 → 역전파 → 갱신, 이후 반복'],
+['13장','다음 코드에서 var4에 들어갈 식은? (손실은 ½Σ(t−o)², actf_deriv(out) = out*(1−out))<pre>layer2_delta = var4\nlayer1_error = np.dot(layer2_delta, W2.T)\nlayer1_delta = layer1_error * actf_deriv(layer1)\nW2 += -lr * np.dot(layer1.T, layer2_delta)</pre>',['(y − layer2) * actf_deriv(layer2)','(layer2 − y) * actf_deriv(layer2)','(layer2 − y) * actf(layer2)','np.dot(layer2 − y, W2.T)','(layer2 − y) * actf_deriv(layer1)'],[2],'출력층 δ = (o − t)·f′(net). 갱신식에 −lr이 있으므로 (출력 − 정답) 순서입니다.'],
+['13장','35번 코드의 변수 layer1_error가 나타내는 값은?',['손실함수 값','출력층 예측값과 정답의 차이','출력층 δ를 가중치를 통해 은닉층으로 역전파한 오차값','은닉층의 순방향 출력','학습률'],[3],'Σ w<sub>jk</sub>δ<sub>k</sub> 이며, 여기에 f′를 곱하면 은닉층 δ가 됩니다.']
+];
+// 정답 위치가 한쪽에 몰리지 않도록 일부 보기를 돌린다
+for(const [i,k] of [[6,3],[23,2],[27,3],[32,2],[33,3]]){const m=M[i],r=m[2].length-k;m[2]=[...m[2].slice(r),...m[2].slice(0,r)];m[3]=m[3].map(a=>(a-1+k)%5+1)}
+// blank: [label, model answer, accepted answers]
+const S=[
+['9장','(1) 정답 없이 데이터만으로 비슷한 것끼리 묶는 등 구조를 찾는 학습 (2) 행동의 결과로 받는 보상을 최대화하도록 배우는 학습',[['(1)','비지도학습',['비지도학습','비지도','unsupervisedlearning']],['(2)','강화학습',['강화학습','강화','reinforcementlearning']]]],
+['10장','모델이 훈련 데이터의 잡음(noise)까지 학습해 새로운 데이터에서 성능이 떨어지는 현상을 (　)이라 한다.',[['답','과잉적합 (과적합, overfitting)',['과잉적합','과적합','overfitting','오버피팅']]]],
+['11장','혼동행렬에서 (1) 긍정을 부정이라 하는 오류 (2) 부정을 긍정이라 하는 오류의 이름을 약자로 쓰시오.',[['(1)','FN',['fn','falsenegative','거짓부정','위음성']],['(2)','FP',['fp','falsepositive','거짓긍정','위양성']]]],
+['13장','(1) Sigmoid 함수 f(x)의 미분을 f(x)로 나타내시오. (2) ReLU 함수의 식을 쓰시오.',[['(1) f′(x)=','f(x)(1−f(x))',['f(x)(1-f(x))','f(x)*(1-f(x))','f(1-f)','(1-f(x))f(x)']],['(2) f(x)=','max(0, x)',['max(0,x)','max(x,0)']]]],
+['13장','NumPy로 함수를 완성하시오.<pre>def tanh(x):\n    return (1)\ndef relu(x):\n    return (2)</pre>',[['(1)','2/(1+np.exp(-2*x))-1',['2/(1+np.exp(-2*x))-1','np.tanh(x)','(np.exp(x)-np.exp(-x))/(np.exp(x)+np.exp(-x))','2.0/(1.0+np.exp(-2*x))-1.0']],['(2)','np.maximum(0, x)',['np.maximum(0,x)','np.maximum(x,0)','np.where(x>0,x,0)']]]],
+['13장','은닉 노드 2개와 출력 노드 1개에 모두 ReLU를 사용한다. 은닉층의 가중합(net)과 최종 출력을 구하시오.<div class="ctx">x = (1, 2, −1)<br>h₁: 가중치 (1, 0, 2), 바이어스 0.5<br>h₂: 가중치 (0.5, 1, −1), 바이어스 −1<br>출력: h₁, h₂에 대한 가중치 (3, 2), 바이어스 −1</div>',[['h₁의 net','−0.5',['-0.5']],['h₂의 net','2.5',['2.5']],['최종 출력','4',['4','4.0']]]],
+['13장','아래 신경망에 대해 답하시오. 출력 δ는 뒤에서 앞으로 전달된다.'+'<div class="ctx">NET</div>',[['(1) 은닉층 개수','2',['2','2개']],['(2) 은닉노드 총 개수','5',['5','5개']],['(3) ∂E/∂w_ij = (δ_j, o_i 사용)','δ_j · o_i',['δjoi','δj*oi','δj·oi','oiδj','deltaj*oi']],['(4) δ₁ = (w14, w15, δ4, δ5, f1′ 사용)','(w14δ4 + w15δ5)·f1′',['(w14δ4+w15δ5)f1\'','(w14*δ4+w15*δ5)*f1\'','(w14δ4+w15δ5)*f1\'']]]]
+];
+S[6][1]=S[6][1].replace('NET',net);
+const $=s=>document.querySelector(s),list=$('#list'),KEY='ai-final-mock-v1';
+let h='<h2>Ⅰ. 선택형 (36문항 × 2점)</h2>';const no='①②③④⑤';
+M.forEach((m,i)=>{const multi=m[3].length>1||m[1].includes('모두</b>');h+=(m[5]?`<div class="ctx">${m[5]}</div>`:'')+`<section class="q" id="m${i}"><div class="qh">${i+1}. ${m[1]}<span class="tag">${m[0]}${multi?' · 복수 선택':''}</span></div>`+m[2].map((o,j)=>`<label class="o"><input type="${multi?'checkbox':'radio'}" name="m${i}" id="m${i}_${j+1}" value="${j+1}"><span>${no[j]} ${o}</span></label>`).join('')+`<div class="ex"><span class="res"></span> 정답 ${m[3].map(a=>no[a-1]).join(' ')} · ${m[4]}</div></section>`});
+h+='<h2>Ⅱ. 서술형 (7문항 × 4점)</h2><p class="mut">표기가 달라 오답 처리되면, 채점 후 "내 답도 맞음"에 표시하면 점수에 반영됩니다.</p>';
+S.forEach((s,i)=>{h+=`<section class="q" id="s${i}"><div class="qh">${i+1}. ${s[1]}<span class="tag">${s[0]}</span></div>`+s[2].map((b,j)=>`<div class="bl"><span>${b[0]}</span><input type="text" id="s${i}_${j}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="서술형 ${i+1} ${b[0]}"></div><div class="ex">모범답안: <b>${b[1]}</b> <label><input type="checkbox" id="ov${i}_${j}"> 내 답도 맞음</label></div>`).join('')+`<div class="ex"><span class="res"></span></div></section>`});
+list.innerHTML=h;
+const norm=t=>t.toLowerCase().replace(/\s/g,'').replace(/[−–]/g,'-').replace(/[’′]/g,"'").replace(/[×·⋅]/g,'*').replace(/[_]/g,'').replace(/[₀-₉]/g,c=>c.charCodeAt(0)-8320);
+let graded=false;
+const inputs=()=>[...list.querySelectorAll('input')];
+function save(){try{localStorage.setItem(KEY,JSON.stringify({g:graded,v:inputs().map(e=>[e.id,e.type==='text'?e.value:e.checked])}))}catch(e){}}
+function count(){const a=M.filter((m,i)=>list.querySelector(`[name=m${i}]:checked`)).length+S.filter((s,i)=>s[2].every((b,j)=>$(`#s${i}_${j}`).value.trim())).length;if(!graded)$('#st').textContent=`푼 문제 ${a} / 43`}
+function grade(){graded=true;let total=0;const by={};
+const add=(ch,got,max)=>{by[ch]=by[ch]||[0,0];by[ch][0]+=got;by[ch][1]+=max;total+=got};
+const mark=(el,ok,text)=>{el.classList.add('graded');el.classList.toggle('ok',ok);el.classList.toggle('no',!ok);el.querySelectorAll('.res').forEach(r=>r.textContent=text)};
+M.forEach((m,i)=>{const el=$('#m'+i),sel=[...el.querySelectorAll('input:checked')].map(e=>+e.value),ok=sel.join()===m[3].join();
+el.querySelectorAll('label.o').forEach((l,j)=>{l.classList.toggle('right',m[3].includes(j+1));l.classList.toggle('wrong',sel.includes(j+1)&&!m[3].includes(j+1))});
+mark(el,ok,ok?'✔ 맞음':sel.length?'✘ 틀림':'✘ 미응답');add(m[0],ok?2:0,2)});
+S.forEach((s,i)=>{const n=s[2].filter((b,j)=>b[2].map(norm).includes(norm($(`#s${i}_${j}`).value))||$(`#ov${i}_${j}`).checked).length,p=4*n/s[2].length;mark($('#s'+i),n===s[2].length,`${+p.toFixed(1)} / 4점`);add(s[0],p,4)});
+const t=+total.toFixed(1);$('#st').textContent=`점수 ${t} / 100`;$('#wr').hidden=false;
+$('#sum').style.display='block';$('#sum').innerHTML=`<div class="qh">총점 ${t}점</div>`+T(['단원','득점','배점'],Object.entries(by).sort((a,b)=>parseInt(a[0])-parseInt(b[0])).map(([k,v])=>[k,+v[0].toFixed(1),v[1]]));save()}
+$('#go').onclick=()=>{grade();scrollTo({top:0})};
+$('#wr').onclick=()=>{const on=list.classList.toggle('wrongonly');$('#wr').textContent=on?'전체 보기':'틀린 문제만'};
+let arm=0;$('#rs').onclick=()=>{if(!arm){$('#rs').textContent='한 번 더 누르면 초기화';arm=setTimeout(()=>{arm=0;$('#rs').textContent='다시 풀기'},3000);return}try{localStorage.removeItem(KEY)}catch(e){}graded=false;inputs().forEach(e=>{e.type==='text'?e.value='':e.checked=false});list.classList.remove('wrongonly');list.querySelectorAll('.graded,.ok,.no,.right,.wrong').forEach(e=>e.classList.remove('graded','ok','no','right','wrong'));$('#sum').style.display='none';$('#wr').hidden=true;clearTimeout(arm);arm=0;$('#rs').textContent='다시 풀기';count();scrollTo({top:0})};
+list.addEventListener('input',e=>{if(graded&&e.target.id.startsWith('ov'))grade();save();count()});
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){d.v.forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.type==='text'?e.value=v:e.checked=v});if(d.g)grade()}}catch(e){}
+count();
+</script></body></html>
